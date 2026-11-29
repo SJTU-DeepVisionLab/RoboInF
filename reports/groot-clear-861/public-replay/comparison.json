@@ -1,0 +1,86 @@
+{
+  "tasks": {
+    "open_laptop": {
+      "cases": 117,
+      "historical_TR": 10,
+      "historical_JR": 9,
+      "public_TR": 10,
+      "public_JR": 9,
+      "TR_disagreements": 0,
+      "JR_disagreements": 0
+    },
+    "place_bottle": {
+      "cases": 104,
+      "historical_TR": 28,
+      "historical_JR": 28,
+      "public_TR": 28,
+      "public_JR": 28,
+      "TR_disagreements": 0,
+      "JR_disagreements": 0
+    },
+    "place_fan": {
+      "cases": 104,
+      "historical_TR": 0,
+      "historical_JR": 0,
+      "public_TR": 0,
+      "public_JR": 0,
+      "TR_disagreements": 0,
+      "JR_disagreements": 0
+    },
+    "place_via_divider": {
+      "cases": 114,
+      "historical_TR": 44,
+      "historical_JR": 16,
+      "public_TR": 44,
+      "public_JR": 16,
+      "TR_disagreements": 0,
+      "JR_disagreements": 0
+    },
+    "press_buttons": {
+      "cases": 108,
+      "historical_TR": 15,
+      "historical_JR": 0,
+      "public_TR": 15,
+      "public_JR": 0,
+      "TR_disagreements": 0,
+      "JR_disagreements": 0
+    },
+    "shake_bottle": {
+      "cases": 104,
+      "historical_TR": 31,
+      "historical_JR": 0,
+      "public_TR": 31,
+      "public_JR": 0,
+      "TR_disagreements": 0,
+      "JR_disagreements": 0
+    },
+    "stack_blocks": {
+      "cases": 108,
+      "historical_TR": 2,
+      "historical_JR": 1,
+      "public_TR": 2,
+      "public_JR": 1,
+      "TR_disagreements": 0,
+      "JR_disagreements": 0
+    },
+    "turn_switch": {
+      "cases": 102,
+      "historical_TR": 45,
+      "historical_JR": 0,
+      "public_TR": 45,
+      "public_JR": 0,
+      "TR_disagreements": 0,
+      "JR_disagreements": 0
+    }
+  },
+  "total": {
+    "cases": 861,
+    "historical_TR": 175,
+    "historical_JR": 54,
+    "public_TR": 175,
+    "public_JR": 54,
+    "TR_disagreements": 0,
+    "JR_disagreements": 0
+  },
+  "disagreement_case_ids": []
+}

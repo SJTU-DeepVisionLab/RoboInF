@@ -27,6 +27,6 @@ installed public scorer from the checkout (measured source: `ca694f8`).
 This is **not an end-to-end equivalence proof**. It does not establish that
 simulator replay, numeric thresholds, contact detection or event recorders
 produce the same measurements from the same actions. Malformed-input behavior
-is not part of this claim. Physical replay of the [historical 861 clear
-predictions](../groot-clear-861/) is a separate check; none of those cases is
-counted as a result here.
+is not part of this claim. The separate [full 861-case physical replay](../groot-clear-861/public-replay/)
+found zero TR or JR disagreements on the archived GR00T clear predictions.
+Those trajectories are not counted in the Boolean comparison.
