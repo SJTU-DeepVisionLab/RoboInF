@@ -4,9 +4,11 @@ import argparse
 import contextlib
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import sys
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
@@ -156,7 +158,17 @@ RECORDERS = {
 }
 
 
-def replay(raw, data, robotwin):
+def _export_evidence(path, evidence):
+    """Publish a complete JSON document without replacing a previous audit."""
+    with TemporaryDirectory(dir=path.parent) as directory:
+        tmp = Path(directory) / "evidence.json"
+        with tmp.open("w", encoding="utf-8") as out:
+            json.dump(evidence, out, separators=(",", ":"), allow_nan=False)
+            out.write("\n")
+        os.link(tmp, path)
+
+
+def replay(raw, data, robotwin, *, evidence_path=None):
     row = json.loads(raw)
     domain = row["domain"]
     scenes, cases = load_suite(data, domain, verify_release=True)
@@ -193,19 +205,15 @@ def replay(raw, data, robotwin):
         ):
             raise RuntimeError("Incomplete physics evidence")
         evidence = recorder.finish()
-    result = judgment_record(
-        {
-            **evidence,
-            "task": case["task"],
-            "case_id": case["case_id"],
-            "domain": domain,
-            "protocol": PROTOCOL,
-            "metric_spec_hash": hashlib.sha256(
-                Path(TASKS[task_name(case["task"])].__file__).read_bytes()
-            ).hexdigest(),
-        }
+    evidence.update(
+        task=case["task"], case_id=case["case_id"], domain=domain, protocol=PROTOCOL,
+        metric_spec_hash=hashlib.sha256(Path(TASKS[task_name(case["task"])].__file__).read_bytes()).hexdigest(),
+        prediction_sha256=hashlib.sha256(raw).hexdigest(),
     )
-    return {**result, "prediction_sha256": hashlib.sha256(raw).hexdigest()}
+    result = judgment_record(evidence)
+    if evidence_path is not None:
+        _export_evidence(evidence_path, evidence)
+    return {**result, "prediction_sha256": evidence["prediction_sha256"]}
 
 
 def main():
@@ -213,9 +221,10 @@ def main():
     parser.add_argument("--data", required=True, type=Path)
     parser.add_argument("--robotwin", required=True, type=Path)
     parser.add_argument("prediction", type=Path)
+    parser.add_argument("--evidence", type=Path, help="Save checker inputs from this replay to a new JSON file")
     args = parser.parse_args()
     with contextlib.redirect_stdout(sys.stderr):
-        result = replay(args.prediction.read_bytes(), args.data, args.robotwin)
+        result = replay(args.prediction.read_bytes(), args.data, args.robotwin, evidence_path=args.evidence)
     print(json.dumps(result, allow_nan=False))
 
 

@@ -127,6 +127,12 @@ python -m roboinf_benchmark.checker.replay --data ./RoboInF-4K \
   --robotwin ./RoboTwin prediction.jsonl > receipt.json
 ```
 
+For an audit, add `--evidence evidence.json` to retain the replay's per-step checker
+inputs and terminal measurements. Re-score them without a simulator using
+`python -m roboinf_benchmark.checker evidence.json --judgment`. These are
+measurements reconstructed from the saved actions, not a recording of the original
+simulator state. The evidence path must be new; ordinary scoring writes no such file.
+
 The receipt includes `prediction_sha256` so the judgment can be checked against the executed actions. To aggregate a **complete** domain, export the four judgment fields for each case as described in the [evaluation protocol](docs/benchmark.md#predictions-and-scores), then run:
 
 ```bash
