@@ -60,7 +60,7 @@ For task videos, per-task checkers and full results, go check out our <a href="h
 
 
 ## ⭐ Update
-- [2026.11] RoboInF is integrated with RoboScope Kit for clear (`test`) and randomized (`test_random`) evaluation. Across all eight tasks, GR00T produced identical actions and TR/JR judgments on the [160-rollout Kit/native review sample](reports/groot-kit-native-review/). [Kit PR #217](https://github.com/MINT-SJTU/RoboScope-Kit/pull/217) is awaiting acceptance.
+- [2026.11] **RoboInF is now available in [RoboScope Kit 0.8.0b100](https://pypi.org/project/roboscope-kit/0.8.0b100/)** ([merged PR #217](https://github.com/MINT-SJTU/RoboScope-Kit/pull/217)). Run all eight tasks in `test` (clear) and `test_random` with absolute joint actions. On the [160-rollout GR00T comparison](reports/groot-kit-native-review/), all 80 paired Kit/native runs matched on every executed action and on TR/JR.
 - [2026.11] **🔥 RoboInF v1.0.0 is released!** The evaluation runner and four policy interfaces (`pi_05`, `openwam`, `gr00t`, `lingbot-va`) are now open source.
 - [2026.11] The **RoboInF-4K** dataset is available on [Hugging Face](https://huggingface.co/datasets/JGuo666/RoboInF-4K) 🤗, and the [project page](https://sjtu-deepvisionlab.github.io/RoboInF/) is online.
 
@@ -95,6 +95,11 @@ hf download JGuo666/RoboInF-4K --repo-type dataset --include 'evaluation/*' --lo
 
 
 ## ⚡ Evaluation
+### Run and score with RoboScope Kit
+Follow the [Kit setup and quick-test guide](https://github.com/MINT-SJTU/RoboScope-Kit/tree/596b5ba4a9a7634f341051c45f4155da01be2bc3/benchmarks/roboinf) to build the simulator, connect a policy, and evaluate `test` or `test_random`. The validated policy is [GR00T N1.7 C2C 30K](https://huggingface.co/JGuo666/GR00T-N1.7-RoboInF-C2C-30K); the Kit accepts `joint14_absolute` only. For each new scored episode, its worker automatically replays the executed actions with the public physics judge. This produces TR/JR without a second policy inference or a manual replay command.
+
+The commands below use the **native RoboInF CLI** instead. Its `run` command writes predictions without scoring them.
+
 ### Inspect the evaluation inputs
 ```bash
 roboinf inspect --data ./RoboInF-4K --domain test

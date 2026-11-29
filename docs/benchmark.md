@@ -60,7 +60,9 @@ python -m roboinf_benchmark.checker.replay --data ./RoboInF-4K \
   --robotwin ./RoboTwin prediction.jsonl > receipt.json
 ```
 
-This replays the executed actions in the specified case and domain, including the passive tail. The receipt contains the four judgment fields below plus `prediction_sha256`, the SHA-256 of the original, uncompressed JSONL bytes. It is the format consumed by the RoboScope Kit adapter. EEF predictions cannot be scored with this replay command.
+This replays the executed actions in the specified case and domain, including the passive tail. The receipt contains the four judgment fields below plus `prediction_sha256`, the SHA-256 of the original, uncompressed JSONL bytes. EEF predictions cannot be scored with this replay command.
+
+The [RoboScope Kit worker](https://github.com/MINT-SJTU/RoboScope-Kit/blob/596b5ba4a9a7634f341051c45f4155da01be2bc3/packages/roboscope-kit/src/roboscope_kit/runtime/benchmarks/roboinf/worker.py) invokes the judge after each fresh policy rollout, including `--quick-test`. Replay runs the simulator, not the model: it recovers contacts, object motion and event order that the action file does not contain. No separate replay command is needed in the Kit. To recompute aggregate scores from existing judgments for the same predictions, use `roboinf score` below without simulation.
 
 `roboinf score` takes exactly four fields per case (illustrative values):
 
