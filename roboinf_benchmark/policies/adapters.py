@@ -58,18 +58,70 @@ class Gr00t(_Adapter):
             raise ValueError("GR00T server did not acknowledge the episode seed")
 
     def _predict(self, obs):
+        return self.decode(self.client.get_action(self.encode(obs))[0])
+
+    def encode(self, obs):
         views = {"front": "head", "left_wrist": "left_wrist", "right_wrist": "right_wrist"}
-        observation = {
+        return {
             "video": {key: obs.images[view][None, None, ...] for key, view in views.items()},
             "state": {"left_arm": obs.joint_state[None, None, :7],
                       "right_arm": obs.joint_state[None, None, 7:]},
             "language": {"annotation.human.task_description": [[self.instruction]]},
         }
-        actions, _ = self.client.get_action(observation)
+    @staticmethod
+    def decode(actions):
         left, right = (np.asarray(actions[key]) for key in ("left_arm", "right_arm"))
         if left.shape != right.shape or left.ndim != 3 or left.shape[0] != 1 or left.shape[2] != 7:
             raise ValueError("Expected GR00T left_arm and right_arm with shape (1, horizon, 7)")
         return np.concatenate([left[0], right[0]], axis=1)
+
+
+class SharedGr00t(Gr00t):
+    """Child sessions share a serialized RPC transport but never episode state."""
+
+    def __init__(self, client, *, owns_client=True):
+        super().__init__(client)
+        self.owns_client = owns_client
+        self.handle = None
+
+    def new_session(self):
+        return SharedGr00t(self.client, owns_client=False)
+
+    def reset(self, context):
+        _Adapter.reset(self, context)
+        self._release()
+        receipt = self.client.reset(options={"session_protocol": 1, "policy_seed": context.seed})
+        if receipt.get("policy_seed") != context.seed or not isinstance(receipt.get("episode"), str):
+            raise ValueError("A session-aware GR00T endpoint is required")
+        self.handle = receipt["episode"]
+
+    def _predict(self, obs):
+        actions, _ = self.client.get_action(self.encode(obs), options={"episode": self.handle})
+        return self.decode(actions)
+
+    def predict_many(self, requests):
+        episodes = [s.handle for s, _ in requests]
+        if None in episodes or any(s.client is not self.client for s, _ in requests):
+            raise ValueError("Batch must use active sessions of the same endpoint")
+        replies = self.client.call_endpoint("get_actions", {
+            "episodes": episodes, "observations": [s.encode(o) for s, o in requests],
+        })
+        if len(replies) != len(requests):
+            raise ValueError("GR00T batch response length mismatch")
+        return [ActionChunk(self.decode(a), JOINT.name) for a in replies]
+
+    def _release(self):
+        if self.handle is not None:
+            self.client.call_endpoint("end_episode", {"episode": self.handle})
+            self.handle = None
+
+    def close(self):
+        try:
+            self._release()
+        finally:
+            self.instruction = None
+            if self.owns_client:
+                self.client.close()
 
 
 class OpenWAM(_Adapter):

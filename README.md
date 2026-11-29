@@ -96,7 +96,9 @@ hf download JGuo666/RoboInF-4K --repo-type dataset --include 'evaluation/*' --lo
 
 ## ⚡ Evaluation
 ### Run and score with RoboScope Kit
-Follow the [Kit setup and quick-test guide](https://github.com/MINT-SJTU/RoboScope-Kit/tree/596b5ba4a9a7634f341051c45f4155da01be2bc3/benchmarks/roboinf) to build the simulator, connect a policy, and evaluate `test` or `test_random`. The validated policy is [GR00T N1.7 C2C 30K](https://huggingface.co/JGuo666/GR00T-N1.7-RoboInF-C2C-30K); the Kit accepts `joint14_absolute` only. For each new scored episode, its worker automatically replays the executed actions with the public physics judge. This produces TR/JR without a second policy inference or a manual replay command.
+Follow the [Kit 0.8.0b100 setup and quick-test guide](https://github.com/MINT-SJTU/RoboScope-Kit/tree/596b5ba4a9a7634f341051c45f4155da01be2bc3/benchmarks/roboinf) to build the simulator, connect a policy, and evaluate `test` or `test_random`. The validated policy is [GR00T N1.7 C2C 30K](https://huggingface.co/JGuo666/GR00T-N1.7-RoboInF-C2C-30K); the Kit accepts `joint14_absolute` only. Version 0.8.0b100 obtains TR/JR by automatically replaying each new prediction. The [Kit performance PR](https://github.com/MINT-SJTU/RoboScope-Kit/pull/227) proposes scoring in the rollout simulator instead. Neither path requires a second policy inference.
+
+To serve concurrent rollouts from one checkpoint, see [shared GR00T setup](docs/policies.md#serve-multiple-gr00t-episodes-with-one-model). Keep the model batch size at one when comparing against the published singleton predictions. A wider batch is a different inference configuration.
 
 The commands below use the **native RoboInF CLI** instead. Its `run` command writes predictions without scoring them.
 

@@ -15,7 +15,9 @@ server to acknowledge that exact seed. The server's `--seed` is only a fallback
 for clients that do not send one (including the pinned native runner).
 
 Use `--policy gr00t` with `{"host":"127.0.0.1","port":5555}` in the simulator
-environment. Use one active episode per server. The server maps the release
+environment. In this mode, use one active episode per server. To share the
+weights across episodes, use the [session-aware mode](#serve-multiple-gr00t-episodes-with-one-model).
+The server maps the release
 client's front view and two seven-value arm groups to the checkpoint's head
 camera and four native joint/gripper groups. The model card tracks availability;
 the server does not download missing weights or perform scoring.
@@ -39,7 +41,7 @@ The default ports, in table order, are 8000, 8848, 5555 and 10001. The OpenWAM
 and LingBot clients import code under `benchmarks/` and `evaluation/`
 respectively; put the corresponding **upstream repository root** on the client
 Python path. Importing the RoboInF benchmark itself does not require any of
-these clients. Use one active rollout per server. Configure the sampling seed
+these clients. Except in shared GR00T mode, use one active rollout per server. Configure the sampling seed
 in the model service if supported; these native remote calls do not promise a
 per-episode RNG reset.
 
@@ -78,3 +80,30 @@ per-episode RNG reset.
 The adapter tests use synthetic observations and deterministic replies to
 check camera layout, channel grouping, quaternion ordering and cache timing.
 They do not run the four checkpoints or reproduce leaderboard scores.
+
+### Serve multiple GR00T episodes with one model
+
+Use a separate Isaac-GR00T checkout at `708617f5716c63fc0a327391492ea2b91977ae90`
+in the model environment. Apply the small inference-only patch from this
+release; it forwards a generator per sample to the diffusion noise draw.
+Do not patch the simulator, checkpoint or training environment.
+
+```sh
+test "$(git -C "$ISAAC" rev-parse HEAD)" = 708617f5716c63fc0a327391492ea2b91977ae90
+git -C "$ISAAC" apply --check "$ROBOINF/examples/groot/episode-generators.patch"
+git -C "$ISAAC" apply "$ROBOINF/examples/groot/episode-generators.patch"
+PYTHONPATH="$ISAAC" "$MODEL_PY" "$ROBOINF/examples/groot/serve.py" \
+  --checkpoint "$CKPT" --port 5555 --shared --max-batch-size 2
+```
+
+Use `{"host":"127.0.0.1","port":5555,"shared":true}` with the matching
+client. One model services all active episodes; reset opens an independent
+seeded stream and closing an episode releases its handle. Single-sample
+requests keep their original tensor shapes. Batched requests use a single
+model forward and retain the ordering of the input sessions. A larger batch
+can change actions even when its input noise is identical. The legacy
+single-episode server and client remain available without `--shared`.
+For comparisons to the published singleton predictions, use `--shared
+--max-batch-size 1` on the server and leave the Kit bridge at its default
+width of one. Use width two on both the server and the bridge only when
+intentionally benchmarking batched inference.

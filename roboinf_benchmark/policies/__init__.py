@@ -1,5 +1,5 @@
 from ..contracts import EEF, JOINT
-from .adapters import Gr00t, LingBotVA, OpenWAM, Pi05
+from .adapters import Gr00t, LingBotVA, OpenWAM, Pi05, SharedGr00t
 
 POLICY_NAMES = ("pi_05", "openwam", "gr00t", "lingbot-va")
 
@@ -8,6 +8,8 @@ def load_policy(name, config):
     if name not in POLICY_NAMES or not isinstance(config, dict):
         raise ValueError(f"Expected one of {POLICY_NAMES} and a JSON object")
     allowed = {"host", "port"} | ({"action_mode", "eef_layout"} if name == "openwam" else set())
+    if name == "gr00t":
+        allowed.add("shared")
     if config.keys() - allowed:
         raise ValueError(f"Unsupported {name} configuration fields")
     host = config.get("host", "localhost")
@@ -21,7 +23,10 @@ def load_policy(name, config):
         return Pi05(WebsocketClientPolicy(host=host, port=port))
     if name == "gr00t":
         from gr00t.policy.server_client import PolicyClient
-        return Gr00t(PolicyClient(host=host, port=port))
+        shared = config.get("shared", False)
+        if type(shared) is not bool:
+            raise ValueError("shared must be a boolean")
+        return (SharedGr00t if shared else Gr00t)(PolicyClient(host=host, port=port))
     if name == "openwam":
         from benchmarks.robotwin.openwam2robotwin_interface import ModelClient
         from benchmarks.utils import action_conversion
