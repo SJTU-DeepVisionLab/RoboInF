@@ -44,11 +44,21 @@
   <section class="doc-head" id="top"><div class="inner">
     <div class="crumbs"><a href="../../">RoboInF</a> / Usage / Run a Policy</div>
     <h1 class="title">Run a Policy</h1>
-    <p class="lede">Set up RoboTwin and roll out a policy on the RoboInF cases.</p>
+    <p class="lede">Run and score a joint-action policy with RoboScope Kit, or use the native CLI to collect predictions.</p>
     <div class="chips"><a class="chip" href="https://github.com/SJTU-DeepVisionLab/RoboInF" target="_blank" rel="noopener"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg> SJTU-DeepVisionLab/RoboInF</a><span class="chip">v1.0.0</span></div>
   </div></section>
   <section class="doc usage"><div class="inner">
-<h2 id="robotwin">Set up RoboTwin</h2>
+<h2 id="kit">Run with RoboScope Kit</h2>
+<p><a href="https://pypi.org/project/roboscope-kit/0.8.0b100/">RoboScope Kit 0.8.0b100</a> includes all eight tasks in <code>test</code> (clear) and <code>test_random</code>. Install the Kit in Python 3.11 or later. Follow the <a href="https://github.com/MINT-SJTU/RoboScope-Kit/tree/596b5ba4a9a7634f341051c45f4155da01be2bc3/benchmarks/roboinf#build-and-self-test">runtime build and self-test guide</a> for the separate Python 3.10 simulator and licensed assets.</p>
+<p>Start the <a href="https://huggingface.co/JGuo666/GR00T-N1.7-RoboInF-C2C-30K">GR00T checkpoint</a> using the <a href="https://github.com/MINT-SJTU/RoboScope-Kit/tree/596b5ba4a9a7634f341051c45f4155da01be2bc3/examples/roboinf">Kit policy example</a>. Set <code>RT</code> to the installed runtime, <code>CKPT</code> to the checkpoint directory, <code>POLICY_CONFIG</code> to the Kit policy JSON and <code>OUT</code> to a new output directory. Then run one scored episode:</p>
+<pre>export ROBOSCOPE_ROBOINF_METHOD=gr00t
+export ROBOSCOPE_ROBOINF_JUDGE="$RT/replay-judge.sh"
+python -m roboscope_kit.runtime.benchmark --benchmark roboinf --suite test_random \
+  --benchmark-manifest "$RT/benchmark-manifest.json" --checkpoint-source "$CKPT" \
+  --policy-config "$POLICY_CONFIG" --output-dir "$OUT" --quick-test</pre>
+<p>For clear scenes, use <code>--suite test</code>. For a full suite with one stateful model endpoint, replace <code>--quick-test</code> with <code>--concurrency 1 --replicas 1</code>. The Kit accepts only <code>joint14_absolute</code> and <a href="../scoring/#kit">scores each episode automatically</a>.</p>
+
+<h2 id="robotwin">Native CLI: set up RoboTwin</h2>
 <p>Use the <a href="https://github.com/SJTU-DeepVisionLab/RoboInF/tree/main/third_party/robotwin">RoboTwin source bundled with RoboInF</a>. The runner checks the simulator files against the release hashes. Install the simulator dependencies and CuRobo planner separately, and obtain assets under their providers' terms.</p>
 <div class="tbl info"><table>
 <tr><th>Tested setup</th><td><a href="https://github.com/RoboTwin-Platform/RoboTwin/tree/266f3aadf505a4f7fe9af0faa41a20f5f47cd123" target="_blank" rel="noopener">RoboTwin revision <code>266f3aa</code></a> · MPLib 0.2.1 · NumPy 1.26.4 · Python 3.10</td></tr>
@@ -56,7 +66,7 @@
 <tr><th>Environment</th><td>Use a clean environment. On Linux, set <code>PYTHONNOUSERSITE=1</code> so that a user-installed NumPy 2 does not shadow the version expected by MPLib's native extension.</td></tr>
 </table></div>
 
-<h2 id="run">Run a policy</h2>
+<h2 id="run">Native CLI: run a policy</h2>
 <p>Start the policy's inference server and install its client (see <a href="../policies/">Policy Interfaces</a>). For a local OpenPI server on port 8000, write <code>{"host":"localhost","port":8000}</code> to <code>pi05.json</code> and run a one-case installation check:</p>
 <pre>roboinf run --robotwin ./RoboTwin --data ./RoboInF-4K --domain val \
   --policy pi_05 --config pi05.json --limit 1 --output trial.jsonl</pre>
@@ -102,7 +112,7 @@
 
   <footer><div class="inner"><span>© 2026 RoboInF Team · Shanghai Jiao Tong University · Tongji University</span><span><a href="../../#cite">Cite RoboInF</a></span></div></footer>
 </main>
-<aside class="toc"><h4>On this page</h4><a href="#top">Run a Policy</a><a href="#robotwin">Set up RoboTwin</a><a href="#run">Run a policy</a><a href="#observations">Observations</a><a href="#actions">Action spaces</a><a href="#execution">Execution and budgets</a></aside>
+<aside class="toc"><h4>On this page</h4><a href="#top">Run a Policy</a><a href="#kit">RoboScope Kit</a><a href="#robotwin">Native setup</a><a href="#run">Native rollout</a><a href="#observations">Observations</a><a href="#actions">Action spaces</a><a href="#execution">Execution and budgets</a></aside>
 </div>
 <div id="lb" onclick="this.classList.remove('on')"><img alt=""></div>
 <script src="../../assets/js/site.js"></script>

@@ -83,16 +83,17 @@
   --robotwin ./RoboTwin prediction.jsonl &gt; receipt.json</pre>
 <p>The receipt also includes <code>prediction_sha256</code>. Keep it to verify the prediction. When aggregating a full domain with <code>roboinf score</code>, export only the four judgment fields listed above.</p>
 
-<h2 id="kit">RoboScope Kit comparison</h2>
+<h2 id="kit">Scoring with RoboScope Kit</h2>
+<p>When you <a href="../run/#kit">run a scored episode in the Kit</a>, the worker saves the executed joint actions, then automatically calls the public replay judge for that case and domain. The second simulation records contacts, object motion and task events through the final 250 passive physics steps. It does not call the policy a second time. You do not need to run the replay command yourself, or replay again to aggregate existing judgments for the same predictions.</p>
 <p>GR00T ran on all eight tasks in clear and randomized scenes using both the Kit adapter and the released native runner. Across 160 rollouts, all 80 paired action traces and TR/JR judgments matched. On each path the fresh repeat reproduced every first-round result. These are sampled integration checks, not new full-suite scores.</p>
-<p>See the <a href="https://github.com/SJTU-DeepVisionLab/RoboInF/tree/fd4b824dd19ab5a8c1cf3f5a00a76578e0ce445e/reports/groot-kit-native-review">per-task results, predictions and reproduction commands</a> or <a href="https://github.com/MINT-SJTU/RoboScope-Kit/pull/217">Kit PR #217</a> for the acceptance status.</p>
+<p>See the <a href="https://github.com/SJTU-DeepVisionLab/RoboInF/tree/fd4b824dd19ab5a8c1cf3f5a00a76578e0ce445e/reports/groot-kit-native-review">per-task results and predictions</a> and the <a href="https://github.com/MINT-SJTU/RoboScope-Kit/pull/217">merged integration</a>. A separate <a href="https://github.com/SJTU-DeepVisionLab/RoboInF/tree/775d60ae22e604474dcd6f3091c5f5e94d8ce78e/reports/groot-clear-861/public-replay">replay of 861 historical clear predictions</a> matched every historical TR/JR judgment. All 104 Orient Fan cases were failures; that replay did not test a positive case for this task.</p>
 
     <nav class="pager"><a class="prev" href="../policies/"><span>← Previous</span><b>Policy Interfaces</b></a></nav>
   </div></section>
 
   <footer><div class="inner"><span>© 2026 RoboInF Team · Shanghai Jiao Tong University · Tongji University</span><span><a href="../../#cite">Cite RoboInF</a></span></div></footer>
 </main>
-<aside class="toc"><h4>On this page</h4><a href="#top">Predictions &amp; Scoring</a><a href="#predictions">Predictions</a><a href="#judgments">Judgments</a><a href="#score">Score</a><a href="#test">Held-out test</a></aside>
+<aside class="toc"><h4>On this page</h4><a href="#top">Predictions &amp; Scoring</a><a href="#predictions">Predictions</a><a href="#judgments">Judgments</a><a href="#score">Score</a><a href="#test">Held-out test</a><a href="#kit">Scoring with RoboScope Kit</a></aside>
 </div>
 <div id="lb" onclick="this.classList.remove('on')"><img alt=""></div>
 <script src="../../assets/js/site.js"></script>

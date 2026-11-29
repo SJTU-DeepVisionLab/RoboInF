@@ -50,7 +50,8 @@
   <section class="doc usage"><div class="inner">
 <p>Run the checkpoint in its upstream inference server and install the matching client in the environment that runs RoboInF. Each adapter receives only the instruction, the current camera images and the robot state; the server is responsible for checkpoint-specific preprocessing, normalization and inference. Importing the benchmark itself does not require any of these clients.</p>
 
-<h2 id="supported">Supported policies</h2>
+<h2 id="supported">Native policy clients</h2>
+<p>The table describes the native runner. In <a href="../run/#kit">RoboScope Kit</a>, GR00T N1.7 has paired real-checkpoint results in both test domains. The Kit also provides interface-tested examples for π0.5 and for joint-action OpenWAM with explicit <code>"action_mode":"qpos"</code>. EEF OpenWAM and LingBot-VA are not supported by the Kit integration.</p>
 <div class="tbl"><table class="checks">
 <tr><th>Policy ID</th><th>Upstream client</th><th>Robot action</th><th class="n">Default port</th></tr>
 <tr><td><code>pi_05</code></td><td><a href="https://github.com/Physical-Intelligence/openpi" target="_blank" rel="noopener">OpenPI</a>, <code>openpi_client.websocket_client_policy.WebsocketClientPolicy</code></td><td>Absolute joint positions, 14 values per step</td><td class="n">8000</td></tr>
