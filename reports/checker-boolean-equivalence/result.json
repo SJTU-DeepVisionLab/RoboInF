@@ -1,0 +1,39 @@
+{
+  "tasks": {
+    "place_bottle": {
+      "vectors": 32,
+      "comparisons": 32
+    },
+    "shake_bottle": {
+      "vectors": 8192,
+      "comparisons": 16384
+    },
+    "orient_fan": {
+      "vectors": 64,
+      "comparisons": 64
+    },
+    "select_switch": {
+      "vectors": 128,
+      "comparisons": 128
+    },
+    "transport_via_divider": {
+      "vectors": 512,
+      "comparisons": 512
+    },
+    "open_laptop": {
+      "vectors": 64,
+      "comparisons": 64
+    },
+    "sort_blocks_in_order": {
+      "vectors": 32,
+      "comparisons": 32
+    },
+    "press_buttons_in_order": {
+      "vectors": 128,
+      "comparisons": 128
+    }
+  },
+  "vectors": 9152,
+  "comparisons": 17344,
+  "disagreements": 0
+}
