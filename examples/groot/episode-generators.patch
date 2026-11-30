@@ -1,0 +1,45 @@
+--- a/gr00t/policy/gr00t_policy.py
++++ b/gr00t/policy/gr00t_policy.py
+@@ -415,7 +415,7 @@
+
+         # Step 4: Run model inference to predict actions
+         with torch.inference_mode():
+-            model_pred = self.model.get_action(**collated_inputs)
++            model_pred = self.model.get_action(**collated_inputs, options=options)
+         normalized_action = model_pred["action_pred"].float()
+
+         # Step 5: Decode actions from normalized space back to physical units
+--- a/gr00t/model/gr00t_n1d7/gr00t_n1d7.py
++++ b/gr00t/model/gr00t_n1d7/gr00t_n1d7.py
+@@ -53,6 +53,8 @@
+
+
+ class Gr00tN1d7ActionHead(nn.Module):
++    supports_episode_generators = True
++
+     """Action head component for flow matching diffusion policy."""
+
+     supports_gradient_checkpointing = True
+@@ -412,11 +414,17 @@
+         # Set initial actions as the sampled noise.
+         batch_size = vl_embeds.shape[0]
+         device = vl_embeds.device
+-        actions = torch.randn(
+-            size=(batch_size, self.config.action_horizon, self.action_dim),
+-            dtype=vl_embeds.dtype,
+-            device=device,
+-        )
++        shape = (1, self.config.action_horizon, self.action_dim)
++        generators = (options or {}).get("episode_generators")
++        if generators is None:
++            actions = torch.randn((batch_size, *shape[1:]), dtype=vl_embeds.dtype, device=device)
++        else:
++            if len(generators) != batch_size:
++                raise ValueError("Expected one action-noise generator per episode")
++            actions = torch.cat([
++                torch.randn(shape, dtype=vl_embeds.dtype, device=device, generator=g)
++                for g in generators
++            ])
+
+         dt = 1.0 / self.num_inference_timesteps
+         vel_strength = torch.ones_like(actions)

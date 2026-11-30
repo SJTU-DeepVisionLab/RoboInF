@@ -5,7 +5,7 @@ import numpy as np
 
 from roboinf_benchmark.contracts import EEF, EpisodeContext, Observation
 from roboinf_benchmark.policies import POLICY_NAMES
-from roboinf_benchmark.policies.adapters import Gr00t, LingBotVA, OpenWAM, Pi05
+from roboinf_benchmark.policies.adapters import Gr00t, LingBotVA, OpenWAM, Pi05, SharedGr00t
 
 
 def observation(step=0):
@@ -18,6 +18,27 @@ def observation(step=0):
 
 
 class PolicyTest(unittest.TestCase):
+    def test_shared_sessions_release_only_their_own_generator(self):
+        client = Mock()
+        client.reset.side_effect = [
+            {"policy_seed": 0, "episode": key} for key in ("first", "second", "replacement")
+        ]
+        owner = SharedGr00t(client)
+        first, second = owner.new_session(), owner.new_session()
+        context = EpisodeContext("open the laptop", 0)
+        first.reset(context)
+        second.reset(context)
+        first.reset(context)
+        client.call_endpoint.assert_called_once_with("end_episode", {"episode": "first"})
+        first.close()
+        self.assertEqual(second.handle, "second")
+        client.call_endpoint.assert_called_with("end_episode", {"episode": "replacement"})
+        client.close.assert_not_called()
+        second.close()
+        client.call_endpoint.assert_called_with("end_episode", {"episode": "second"})
+        owner.close()
+        client.close.assert_called_once_with()
+
     def test_pi05_camera_layout_and_gr00t_arm_batches(self):
         self.assertEqual(len(set(POLICY_NAMES)), 4)
         ctx, obs = EpisodeContext("press the blue button", 1), observation()
