@@ -5,7 +5,7 @@ and `test_random`, not throughput, val, EEF, or the other three policy clients.
 
 | Component | Revision |
 | --- | --- |
-| [RoboScope Kit PR head](https://github.com/MINT-SJTU/RoboScope-Kit/commit/bbd0d3f8cfe407dab40a28ef562e3ed72f0077f0) | `bbd0d3f8cfe407dab40a28ef562e3ed72f0077f0` |
+| [RoboScope Kit measured revision](https://github.com/MINT-SJTU/RoboScope-Kit/commit/bbd0d3f8cfe407dab40a28ef562e3ed72f0077f0) | `bbd0d3f8cfe407dab40a28ef562e3ed72f0077f0` |
 | [Kit simulator wrapper and joint replay judge](https://github.com/SJTU-DeepVisionLab/RoboInF/tree/ca694f8) | `ca694f81088a5b7871a1b7d6cc9ca075d3af87cd` |
 | [Released native CLI](https://github.com/SJTU-DeepVisionLab/RoboInF/tree/af9d8d5) | `af9d8d583885df48b300ae97f1a45bd07d318b6a` |
 | [Native RoboTwin](https://github.com/RoboTwin-Platform/RoboTwin/tree/266f3aa) | `266f3aadf505a4f7fe9af0faa41a20f5f47cd123` |
@@ -28,12 +28,27 @@ ran at a time (two endpoints per GPU). Each Kit shard used one replica,
 one worker and no result cache. Simulator: Python 3.10.20, SAPIEN 3.0.0b1,
 MPLib 0.2.1, PyTorch 2.4.1, NumPy 1.26.4 and TOPPRA 0.6.10.
 Model server: Python 3.12.13, PyTorch 2.8.0+cu128 and Transformers 4.57.3.
+FlashAttention 2 was enabled for Qwen3-VL (`use_flash_attention: true`).
+The installed wheel was `flash_attn-2.8.3+cu12torch2.8cxx11abiTRUE-cp312-cp312-linux_x86_64.whl`.
+This is **not** the torch 2.9.0 / flash-attn wheel combination in Isaac-GR00T's
+`708617f` lock. Use the torch 2.8 wheel with the measured stack; do not mix the two ABIs.
+The [independent validation](https://github.com/MINT-SJTU/RoboScope-Kit/pull/217#pullrequestreview-6102535125)
+used a different GPU and attention kernel: judgments agreed, but actions need
+not be byte-identical across machines.
 
 Both paths used the same server implementation with one active episode per
 endpoint, seed 0, and the same checkpoint tensors. For offline inference
 `config.json:model_name` and `processor_config.json:processor_kwargs.model_name`
-pointed to a local copy of the upstream backbone; the public config uses its
-Hub ID. Both local shard hashes were checked against the release:
+pointed to a local backbone directory; the public config uses its Hub ID.
+The referenced [Cosmos-Reason2-2B revision](https://huggingface.co/nvidia/Cosmos-Reason2-2B/tree/9ce19a195e423419c349abfc86fd07178b230561)
+is `9ce19a195e423419c349abfc86fd07178b230561`. We did **not** load pristine
+Cosmos weights alongside the policy. The offline loader used the 16 retained
+language layers from [GR00T-N1.7-3B](https://huggingface.co/nvidia/GR00T-N1.7-3B/tree/373d34e2723d928870157d07dc216a19a624b5bb)
+with a correspondingly shortened config; the tokenizer and visual processor
+files from [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/tree/89644892e4d85e24eaac8bacfd4f463576704203)
+have the same Git blob IDs as Cosmos at that revision. The final policy weights
+(including its backbone) came from the fine-tuned checkpoint. Both local
+shard hashes were checked against the release:
 
 ```text
 8f37b5b115bdbe5ecaac9f5caf79a0db8e9c01778608de91f93ef5c50c96cbf9  model-00001-of-00002.safetensors
