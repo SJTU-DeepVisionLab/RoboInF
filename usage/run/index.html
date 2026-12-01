@@ -49,14 +49,14 @@
   </div></section>
   <section class="doc usage"><div class="inner">
 <h2 id="kit">Run with RoboScope Kit</h2>
-<p><a href="https://pypi.org/project/roboscope-kit/0.8.0b100/">RoboScope Kit 0.8.0b100</a> includes all eight tasks in <code>test</code> (clear) and <code>test_random</code>. Install the Kit in Python 3.11 or later. Follow the <a href="https://github.com/MINT-SJTU/RoboScope-Kit/tree/596b5ba4a9a7634f341051c45f4155da01be2bc3/benchmarks/roboinf#build-and-self-test">runtime build and self-test guide</a> for the separate Python 3.10 simulator and licensed assets.</p>
-<p>Start the <a href="https://huggingface.co/JGuo666/GR00T-N1.7-RoboInF-C2C-30K">GR00T checkpoint</a> using the <a href="https://github.com/MINT-SJTU/RoboScope-Kit/tree/596b5ba4a9a7634f341051c45f4155da01be2bc3/examples/roboinf">Kit policy example</a>. Set <code>RT</code> to the installed runtime, <code>CKPT</code> to the checkpoint directory, <code>POLICY_CONFIG</code> to the Kit policy JSON and <code>OUT</code> to a new output directory. Then run one scored episode:</p>
-<pre>export ROBOSCOPE_ROBOINF_METHOD=gr00t
-export ROBOSCOPE_ROBOINF_JUDGE="$RT/replay-judge.sh"
-python -m roboscope_kit.runtime.benchmark --benchmark roboinf --suite test_random \
-  --benchmark-manifest "$RT/benchmark-manifest.json" --checkpoint-source "$CKPT" \
-  --policy-config "$POLICY_CONFIG" --output-dir "$OUT" --quick-test</pre>
-<p>For clear scenes, use <code>--suite test</code>. For a full suite with one stateful model endpoint, replace <code>--quick-test</code> with <code>--concurrency 1 --replicas 1</code>. The Kit accepts only <code>joint14_absolute</code> and <a href="../scoring/#kit">scores each episode automatically</a>.</p>
+<p><a href="https://pypi.org/project/roboscope-kit/0.11.0/">RoboScope Kit 0.11.0</a> runs all eight tasks in <code>test</code> (clear) and <code>test_random</code> with <code>joint14_absolute</code> actions. Install the Kit under Python 3.11 or later. See the <a href="https://github.com/MINT-SJTU/RoboScope-Kit/tree/v0.11.0/benchmarks/roboinf#build-and-self-test">runtime guide</a> for the separate Python 3.10 simulator and licensed assets.</p>
+<pre>python -m pip install roboscope-kit==0.11.0
+roboscope build roboinf
+roboscope check roboinf</pre>
+<p>Set <code>CKPT</code> to the prepared <a href="https://huggingface.co/JGuo666/GR00T-N1.7-RoboInF-C2C-30K">GR00T checkpoint</a> directory and <code>POLICY</code> to the command in the <a href="https://github.com/MINT-SJTU/RoboScope-Kit/tree/v0.11.0/examples/roboinf">Kit policy example</a>. Kit-managed GR00T loads the checkpoint without a separate inference server.</p>
+<pre>roboscope eval roboinf test_random \
+  --checkpoint "$CKPT" --policy "$POLICY" --quick-test</pre>
+<p>Use <code>test</code> for clear scenes. For a full suite with managed GR00T on one GPU, replace <code>--quick-test</code> with <code>--concurrency 4 --replicas 1</code>. The Kit <a href="../scoring/#kit">scores each episode during rollout</a>.</p>
 
 <h2 id="robotwin">Native CLI: set up RoboTwin</h2>
 <p>Use the <a href="https://github.com/SJTU-DeepVisionLab/RoboInF/tree/main/third_party/robotwin">RoboTwin source bundled with RoboInF</a>. The runner checks the simulator files against the release hashes. Install the simulator dependencies and CuRobo planner separately, and obtain assets under their providers' terms.</p>
